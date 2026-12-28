@@ -3,6 +3,9 @@ name: Has a valid Blueprint.json file?
 on:
     pull_request:
 
+permissions:
+  contents: read
+
 jobs:
     check_blueprints:
         runs-on: ubuntu-latest
