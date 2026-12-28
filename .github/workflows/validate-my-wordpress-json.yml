@@ -28,6 +28,9 @@ env:
     BLUEPRINT_SCHEMA_URL: "https://raw.githubusercontent.com/WordPress/wordpress-playground/trunk/packages/playground/blueprints/public/blueprint-schema.json"
     MY_APPS_SCHEMA_BASE_URL: "https://raw.githubusercontent.com/akirk/my-apps/main/schemas"
 
+permissions:
+  contents: read
+
 jobs:
     validate_json:
         runs-on: ubuntu-latest
