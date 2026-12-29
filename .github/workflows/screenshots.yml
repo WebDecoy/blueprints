@@ -16,7 +16,8 @@ permissions:
 
 jobs:
     render:
-        runs-on: ubuntu-latest
+        # The locked Playwright release supports Ubuntu 24.04.
+        runs-on: ubuntu-24.04
         # Only run for PRs from the same repository (not forks)
         if: |
             github.event_name == 'workflow_dispatch' ||
@@ -52,7 +53,7 @@ jobs:
                   node-version: 20
 
             - run: npm ci
-            - run: npx playwright install --with-deps
+            - run: npx playwright install --with-deps chromium
 
             - name: Take screenshots
               env:
