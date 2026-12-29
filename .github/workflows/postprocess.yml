@@ -13,16 +13,16 @@ jobs:
         if: ${{ github.actor != 'deployment_bot' }}
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v2
+            - uses: actions/checkout@v6
               with:
                   fetch-depth: 0
-            - name: Set up Python 3.8
-              uses: actions/setup-python@v2
+            - name: Set up Python 3.11
+              uses: actions/setup-python@v6
               with:
-                  python-version: 3.8
-            - uses: actions/setup-node@v4
+                  python-version: "3.11"
+            - uses: actions/setup-node@v6
               with:
-                  node-version: 20
+                  node-version: 22
             - name: Install dependencies
               run: npm ci
             - name: Install Prettier
@@ -35,20 +35,26 @@ jobs:
               run: prettier --write blueprints/**/*.json apps.json
             - name: Check for uncommitted changes
               id: changes
+              env:
+                  HAS_DEPLOY_KEY: ${{ secrets.GH_DEPLOY_KEY != '' }}
               run: |
                   if [ -z "$(git status --porcelain)" ]; then
                       echo "No changes"
-                      echo 'CHANGES=0' >> $GITHUB_OUTPUT
+                      echo 'PUSH=0' >> $GITHUB_OUTPUT
+                  elif [ "$HAS_DEPLOY_KEY" != "true" ]; then
+                      echo "Generated files changed. No deploy key configured, skipping push."
+                      echo 'PUSH=0' >> $GITHUB_OUTPUT
                   else
                       echo "Changes detected"
-                      echo 'CHANGES=1' >> $GITHUB_OUTPUT
+                      echo 'PUSH=1' >> $GITHUB_OUTPUT
                   fi
             - name: Setup SSH Keys
-              uses: webfactory/ssh-agent@v0.5.3
+              if: steps.changes.outputs.PUSH == '1'
+              uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
               with:
                   ssh-private-key: ${{ secrets.GH_DEPLOY_KEY }}
             - name: Push rebuilt WordPress to GitHub
-              if: steps.changes.outputs.CHANGES == '1'
+              if: steps.changes.outputs.PUSH == '1'
               run: |
                   git config --global user.name "deployment_bot"
                   git config --global user.email "deployment_bot@users.noreply.github.com"
